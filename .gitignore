@@ -1,0 +1,8 @@
+/node_modules/
+/dist/
+/build/
+*.tgz
+
+# CI installs exactly what the lockfile says (npm ci), whatever a global
+# gitignore holds.
+!/package-lock.json
