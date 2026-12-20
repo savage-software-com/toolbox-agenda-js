@@ -2,7 +2,15 @@
 // in memory, and checks every request it gets and every answer it gives
 // against openapi.json.
 
-import type { Appointment, Language, Problem, Service, Time } from '../src/index.js';
+import {
+  type Appointment,
+  LANGUAGES,
+  type Language,
+  type MessageLanguage,
+  type Problem,
+  type Service,
+  type Time,
+} from '../src/index.js';
 import { checkAnswer, checkRequest } from './contract.js';
 
 export const BASE = 'http://agenda.test/api/v1/booking';
@@ -18,7 +26,7 @@ export interface Sent {
   body: unknown;
 }
 
-const messages: Record<string, Record<Language, string>> = {
+const messages: Record<string, Record<MessageLanguage, string>> = {
   bad_key: { nl: 'De sleutel klopt niet.', en: 'The key is wrong.', it: 'La chiave non è valida.' },
   bad_json: { nl: 'Dit is geen JSON.', en: 'This is no JSON.', it: 'Questo non è JSON.' },
   invalid: { nl: 'Niet alles klopt; zie per veld.', en: 'Not everything is right.', it: 'Non tutto va bene.' },
@@ -43,7 +51,13 @@ const services: Service[] = [
   },
 ];
 
-const names: Record<Language, string> = { nl: 'Knippen', en: 'Haircut', it: 'Taglio' };
+/** The names of svc_cut in the team's languages; Danish too, as a team chooses at Account. */
+const names: Record<string, string> = { nl: 'Knippen', en: 'Haircut', it: 'Taglio', da: 'Herreklip' };
+
+/** The name of svc_cut in lang, else in Dutch, the team's main language. */
+function nameIn(lang: Language): string {
+  return names[lang] ?? names.nl ?? '';
+}
 
 /** The free times of the day, before what is booked: per half hour from 09:00, with Anna and Bo. */
 function allTimes(): Time[] {
@@ -114,7 +128,7 @@ export class FakeAgenda {
     const lang = this.#language(url, headers);
     const problem = (status: number, error: string, more: Partial<Problem> = {}): [number, Problem] => [
       status,
-      { error, message: messages[error]?.[lang] ?? error, ...more },
+      { error, message: messages[error]?.[message(lang)] ?? error, ...more },
     ];
 
     const forced = this.forced.shift();
@@ -144,7 +158,7 @@ export class FakeAgenda {
             change_hours: 24,
             booking_page: 'https://agenda.test/b/knip',
           },
-          services: services.map((s) => (s.id === 'svc_cut' ? { ...s, name: names[lang] } : s)),
+          services: services.map((s) => (s.id === 'svc_cut' ? { ...s, name: nameIn(lang) } : s)),
         },
       ];
     }
@@ -157,7 +171,7 @@ export class FakeAgenda {
 
     if (route === 'POST /appointments') {
       if (typeof input.email !== 'string' || !input.email.includes('@')) {
-        return problem(422, 'invalid', { fields: { email: messages.email?.[lang] ?? '' } });
+        return problem(422, 'invalid', { fields: { email: messages.email?.[message(lang)] ?? '' } });
       }
       if (input.service !== 'svc_cut') return problem(404, 'not_found');
 
@@ -171,7 +185,7 @@ export class FakeAgenda {
         id: `apt_${this.#next++}`,
         status: 'booked',
         service: 'svc_cut',
-        service_name: names[lang],
+        service_name: nameIn(lang),
         person: time.person,
         label: time.label,
         start: time.start,
@@ -211,11 +225,12 @@ export class FakeAgenda {
     return problem(404, 'not_found');
   }
 
+  /** The language asked: lang, else the first tag of Accept-Language (da of da-DK), else Dutch. */
   #language(url: URL, headers: Record<string, string>): Language {
-    for (const asked of [url.searchParams.get('lang'), headers['Accept-Language']]) {
-      if (asked === 'nl' || asked === 'en' || asked === 'it') return asked;
-    }
-    return 'nl';
+    const lang = url.searchParams.get('lang');
+    if (lang && /^[a-z]{2,3}$/.test(lang)) return lang;
+    const asked = headers['Accept-Language']?.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
+    return asked?.split('-')[0] || 'nl';
   }
 
   #free(person: string): Time[] {
@@ -226,4 +241,9 @@ export class FakeAgenda {
       (t) => (person === '' || t.person === person) && !busy.includes(`${t.person} ${Date.parse(t.start)}`),
     );
   }
+}
+
+/** The language of Agenda's own messages for lang: nl, en or it, else Dutch. */
+function message(lang: Language): MessageLanguage {
+  return LANGUAGES.find((l) => l === lang) ?? 'nl';
 }

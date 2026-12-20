@@ -12,6 +12,7 @@ export interface Schema {
   oneOf?: Schema[];
   minimum?: number;
   maximum?: number;
+  pattern?: string;
   properties?: Record<string, Schema>;
   required?: string[];
   additionalProperties?: boolean | Schema;
@@ -202,6 +203,9 @@ export function validate(s: Schema | undefined, value: unknown, where: string): 
     return [];
   }
   if (typeof value === 'string') {
+    if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) {
+      return [`${where}: ${JSON.stringify(value)} does not match ${schema.pattern}`];
+    }
     return validFormat(schema.format, value, where);
   }
   if (Array.isArray(value)) {

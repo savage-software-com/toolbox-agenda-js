@@ -14,17 +14,25 @@
  * from a browser.
  */
 
-/** A language of the names and messages. */
-export type Language = 'nl' | 'en' | 'it';
+/** A language of Agenda's own messages. */
+export type MessageLanguage = 'nl' | 'en' | 'it';
 
-/** The languages Agenda speaks. */
-export const LANGUAGES = ['nl', 'en', 'it'] as const satisfies readonly Language[];
+/**
+ * A language to ask for, such as da: the names of services come in it when
+ * the team has it (chosen at Account), otherwise in the team's main
+ * language; Agenda's own messages in it when it is nl, en or it, otherwise
+ * in the team's language.
+ */
+export type Language = MessageLanguage | (string & {});
+
+/** The languages of Agenda's own messages. */
+export const LANGUAGES = ['nl', 'en', 'it'] as const satisfies readonly MessageLanguage[];
 
 /** The team. */
 export interface Team {
   name: string;
   phone: string;
-  language: Language;
+  language: MessageLanguage;
   /** Until how many hours before a customer moves or cancels online. */
   change_hours: number;
   /** The team's own booking page at Agenda. */
@@ -233,7 +241,7 @@ export interface AgendaOptions {
   key: string;
   /** Agenda's booking API; https://agenda.savage-software.com/api/v1/booking when absent. */
   baseUrl?: string;
-  /** The language of the names and messages: nl, en or it; otherwise the team's. */
+  /** The language of the names and messages, such as da (see Language); otherwise the team's. */
   language?: Language;
   /** The fetch to use; the global one when absent. */
   fetch?: typeof fetch;

@@ -42,8 +42,11 @@ test('the error codes are those of openapi.json', () => {
 test('the languages, the code header and the address are those of openapi.json', () => {
   for (const { operation } of operations()) {
     const lang = operation.parameters?.find((p) => p.name === 'lang');
-    assert.deepEqual(lang?.schema?.enum, [...LANGUAGES], `${operation.operationId}: lang`);
+    // Any language of the team, such as da; Agenda's own messages in LANGUAGES.
+    assert.equal(lang?.schema?.enum, undefined, `${operation.operationId}: lang`);
+    assert.equal(lang?.schema?.pattern, '^[a-z]{2,3}$', `${operation.operationId}: lang`);
   }
+  assert.deepEqual([...LANGUAGES], ['nl', 'en', 'it']);
 
   const code = operations()
     .filter((o) => o.path === '/appointments/current')
@@ -54,7 +57,7 @@ test('the languages, the code header and the address are those of openapi.json',
 });
 
 test('the check of the contract finds what does not hold to it', () => {
-  const url = new URL('http://x/times?service=s&days=99&lang=de&extra=1');
+  const url = new URL('http://x/times?service=s&days=99&lang=Deutsch&extra=1');
   const problems = checkRequest('GET', url, {}, undefined);
   assert.equal(problems.length, 4, problems.join('\n'));
 

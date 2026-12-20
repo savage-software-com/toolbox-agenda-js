@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { AgendaBooking, AgendaError, DEFAULT_BASE_URL, type ErrorCode, isAgendaError } from '../src/index.js';
+import {
+  AgendaBooking,
+  AgendaError,
+  DEFAULT_BASE_URL,
+  type ErrorCode,
+  isAgendaError,
+  type Language,
+} from '../src/index.js';
 import { BASE, DAY, FakeAgenda, PUBLIC_KEY, SECRET_KEY } from './fake-agenda.js';
 
 let fake: FakeAgenda;
 
-function client(options: { key?: string; language?: 'nl' | 'en' | 'it' } = {}) {
+function client(options: { key?: string; language?: Language } = {}) {
   fake = new FakeAgenda();
   const agenda = new AgendaBooking({
     key: options.key ?? PUBLIC_KEY,
@@ -56,6 +63,11 @@ test('the language of a call goes over the client own; without one, none is sent
   assert.equal((await agenda.services({ language: 'it' })).services[1]?.name, 'Taglio');
   assert.equal(fake.sent[0]?.url.searchParams.get('lang'), 'it');
   assert.equal(fake.sent[0]?.headers['Accept-Language'], 'it');
+
+  // A team with Danish customers: any language of the team, such as da.
+  assert.equal((await agenda.services({ language: 'da' })).services[1]?.name, 'Herreklip');
+  assert.equal(fake.sent[1]?.url.searchParams.get('lang'), 'da');
+  assert.equal(fake.sent[1]?.headers['Accept-Language'], 'da');
 
   const plain = client();
   assert.equal((await plain.services()).services[1]?.name, 'Knippen');

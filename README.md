@@ -65,9 +65,11 @@ team's time (Europe/Amsterdam). The options of the constructor are `key`,
 
 ## Languages
 
-Names and messages come in `nl`, `en` or `it`: the language of the call, or
-else that of the client, or else the team's own. The client sends it as
-`lang` (and `Accept-Language`).
+Ask for any language of the team, such as `da`: the language of the call,
+or else that of the client. The names of services come in it when the team
+has it (chosen at Account), otherwise in the team's main language. Agenda's
+own messages come in `nl`, `en` or `it`, otherwise in the team's language.
+The client sends it as `lang` (and `Accept-Language`).
 
 ## Errors
 
