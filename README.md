@@ -1,7 +1,7 @@
 # @savage-software/toolbox-agenda
 
 The JavaScript and TypeScript client of the booking API of
-[Agenda](https://agenda.savage-software.com), the planning tool of the
+[Agenda](https://agenda.qumina.com), the planning tool of the
 Savage Software Toolbox: the team's services with who does them, the free
 times, booking, and the customer's own appointment, which they move or
 cancel through the code of its link. No dependencies: it uses `fetch`.
@@ -60,7 +60,7 @@ await agenda.cancel(code);
 
 `start` is an RFC 3339 time, or a `Date`. Days are `YYYY-MM-DD` in the
 team's time (Europe/Amsterdam). The options of the constructor are `key`,
-`baseUrl` (`https://agenda.savage-software.com/api/v1/booking` by default),
+`baseUrl` (`https://agenda.qumina.com/api/v1/booking` by default),
 `language` and `fetch`.
 
 ## Languages

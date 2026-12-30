@@ -1,6 +1,6 @@
 /**
  * The JavaScript and TypeScript client of Agenda's booking API
- * (https://agenda.savage-software.com/api/v1/booking, openapi.json in this
+ * (https://agenda.qumina.com/api/v1/booking, openapi.json in this
  * package).
  *
  * In a browser, on one of the team's own sites, use the public key:
@@ -239,7 +239,7 @@ export function isAgendaError(err: unknown, code?: ErrorCode): err is AgendaErro
 export interface AgendaOptions {
   /** A key of the team: agenda_pk_… in a browser on the team's sites, agenda_sk_… on a server. */
   key: string;
-  /** Agenda's booking API; https://agenda.savage-software.com/api/v1/booking when absent. */
+  /** Agenda's booking API; https://agenda.qumina.com/api/v1/booking when absent. */
   baseUrl?: string;
   /** The language of the names and messages, such as da (see Language); otherwise the team's. */
   language?: Language;
@@ -248,7 +248,7 @@ export interface AgendaOptions {
 }
 
 /** The default address of the API. */
-export const DEFAULT_BASE_URL = 'https://agenda.savage-software.com/api/v1/booking';
+export const DEFAULT_BASE_URL = 'https://agenda.qumina.com/api/v1/booking';
 
 /** The header with the code of the customer's own appointment. */
 export const CODE_HEADER = 'Agenda-Booking';
